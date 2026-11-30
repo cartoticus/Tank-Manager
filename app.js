@@ -1,5 +1,5 @@
 'use strict';
-/* Tank Manager PWA v1.18
+/* Tank Manager PWA v1.19
  * Reads tank_water_log.csv (fixed 22-column schema) and journal.json, and shows status,
  * recommendation, latest readings (tap a tile for its detail card and 14-day trend),
  * the last 6 tests (now vs last), and the last 6 journal entries. #log and #journal show everything.
@@ -892,6 +892,7 @@ function careItem(t, today) {
 
 /* v1.18: the calendar is a grid of day squares (5 weeks from this week's Sunday). Tap a square for that day's jobs; tap a job for its How-to. */
 const CARE_ICON = { change: '💧', feed: '🐟', filter: '🧽', plants: '🌱' };
+let CARE_JOBS = [];
 let CARE_DAYS = {};   // day timestamp -> [job], kept so the day card can read it
 const GRID_WEEKS = 5;
 
@@ -942,22 +943,42 @@ function renderCare(recs) {
   const tasks = careTasks(recs, Date.now());
   const grid = careGrid(recs, tasks, today);
   CARE_DAYS = grid.ev;
-  const horizon = addDays(today, CARE.lookAheadDays);
-  const now = tasks.filter(t => t.due <= today).sort((a, b) => (a.done - b.done) || (a.due - b.due));
-  const later = tasks.filter(t => t.due >= horizon && !inGridRange(t.due, grid)).sort((a, b) => a.due - b.due);
+  // Job tiles, laid out like the Latest readings grid
+  const feed = tasks.filter(t => t.howto === 'feed').sort((a, b) => a.due - b.due)[0];
+  const jobs = [];
+  const add = (t, label, short, extra) => { if (t) jobs.push(Object.assign({ label, short }, t, extra || {})); };
+  add(tasks.find(t => t.howto === 'water-change'), 'Water change', '25–30% + 4–5 ml Fraction');
+  add(tasks.find(t => t.howto === 'test'), 'Water test', 'Strips, before feeding');
+  add(feed, 'Sinking food', 'After the lights dim');
+  add(tasks.find(t => t.howto === 'filter'), 'Aragonite rinse', 'Swish in old tank water');
+  add(tasks.find(t => t.howto === 'plants'), 'Root tabs', 'About 3 months after 10/07');
+  add({ due: addDays(today, 365), done: false, howto: 'filter', title: 'Rinse the canister media', detail: 'Only when the flow is clearly weaker.', why: 'Most of the good bacteria live in the filter, so rinse gently in old tank water, never tap water.' }, 'Canister rinse', 'Only when flow is weaker', { asNeeded: true });
+  CARE_JOBS = jobs;
+  const when = t => {
+    if (t.asNeeded) return 'As needed';
+    if (t.done) return 'Done';
+    const late = dayDiff(t.due, today);
+    if (late > 0) return `${late} day${late === 1 ? '' : 's'} late`;
+    if (late === 0) return 'Today';
+    const d = new Date(t.due); return `${WD[d.getDay()]} ${d.getMonth() + 1}/${d.getDate()}`;
+  };
+  const stat = t => t.asNeeded ? '' : t.done ? 'OK' : dayDiff(t.due, today) > 0 ? 'ACTION' : dayDiff(t.due, today) === 0 ? 'WATCH' : '';
 
-  let html = '<h2>Care calendar</h2><p class="tap-hint">Tap a day for its jobs, then a job for its how-to</p>';
+  let html = '<h2>Care calendar</h2><p class="tap-hint">Tap a job for the details and its how-to</p>';
+  html += '<div class="grid care-tiles">' + jobs.map((t, i) =>
+    `<button type="button" class="tile ${stat(t)}" data-job="${i}" aria-label="${esc(t.label)}: ${esc(when(t))}, details"><div class="lbl">${esc(t.label)}</div><div class="val care-val">${esc(when(t))}</div><div class="desc">${esc(t.short || t.detail)}</div></button>`).join('') + '</div>';
+  html += '<h3 class="care-h">Next 5 weeks</h3><p class="tap-hint">Tap a day to see its jobs</p>';
   html += '<div class="cal-head" aria-hidden="true">' + WD.map(w => `<span>${w.charAt(0)}</span>`).join('') + '</div><div class="cal">';
   for (let d = grid.start; d <= grid.end; d = addDays(d, 1)) {
-    const jobs = grid.ev[d] || [];
+    const dj = grid.ev[d] || [];
     const dt = new Date(d);
     const isToday = d === today, past = d < today;
-    const overdue = jobs.some(j => !j.done && j.due < today);
-    const tested = jobs.some(j => j.type === 'test' && j.done);
-    const pendingTest = jobs.some(j => j.type === 'test' && !j.done);
-    const icons = [...new Set(jobs.filter(j => j.type !== 'test').map(j => j.type))].map(t => CARE_ICON[t]).join('');
-    const cls = ['cal-day', isToday ? 'today' : '', past ? 'past' : '', overdue ? 'overdue' : '', jobs.some(j => j.type === 'change' && j.done) ? 'changed' : ''].filter(Boolean).join(' ');
-    const label = `${WD[dt.getDay()]} ${dt.getMonth() + 1}/${dt.getDate()}: ${jobs.length ? jobs.map(j => j.title).join(', ') : 'nothing scheduled'}`;
+    const overdue = dj.some(j => !j.done && j.due < today);
+    const tested = dj.some(j => j.type === 'test' && j.done);
+    const pendingTest = dj.some(j => j.type === 'test' && !j.done);
+    const icons = [...new Set(dj.filter(j => j.type !== 'test').map(j => j.type))].map(t => CARE_ICON[t]).join('');
+    const cls = ['cal-day', isToday ? 'today' : '', past ? 'past' : '', overdue ? 'overdue' : '', dj.some(j => j.type === 'change' && j.done) ? 'changed' : ''].filter(Boolean).join(' ');
+    const label = `${WD[dt.getDay()]} ${dt.getMonth() + 1}/${dt.getDate()}: ${dj.length ? dj.map(j => j.title).join(', ') : 'nothing scheduled'}`;
     html += `<button type="button" class="${cls}" data-day="${d}" aria-label="${esc(label)}">` +
       `<span class="cal-n">${dt.getDate() === 1 ? `${dt.getMonth() + 1}/1` : dt.getDate()}</span>` +
       `<span class="cal-ic">${icons}</span>` +
@@ -965,18 +986,31 @@ function renderCare(recs) {
   }
   html += '</div>';
   html += '<p class="cal-key small muted">💧 water change · 🐟 sinking food · 🧽 aragonite rinse · 🌱 root tabs · green dot = test logged · red = overdue</p>';
-  html += `<h3 class="care-h">Today</h3><ul class="care-list">${now.map(t => careItem(t, today)).join('')}</ul>`;
-  html += '<h3 class="care-h">Later and as needed</h3><ul class="care-list">' +
-    later.map(t => careItem(Object.assign({}, t, { detail: `${dayLabel(t.due, today)}. ${t.detail}` }), today)).join('') +
-    careItem({ due: horizon, done: false, howto: 'filter', title: 'Rinse the canister media', detail: 'Only when the flow is clearly weaker.', why: 'Most of the good bacteria live in the filter, so rinse gently in old tank water, never tap water.' }, today) +
-    '</ul>';
   html += '<p class="small muted">Jobs come off the list once they show up in the log, so tell the team when one is done.</p>';
   card.innerHTML = html;
   card.hidden = false;
-  card.querySelectorAll('[data-howto]').forEach(b => b.addEventListener('click', () => openHowto(b.dataset.howto)));
+  card.querySelectorAll('[data-job]').forEach(b => b.addEventListener('click', () => openDetail('carejob:' + b.dataset.job)));
   card.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => openDetail('care:' + b.dataset.day)));
 }
-function inGridRange(ts, grid) { return ts >= grid.start && ts <= grid.end; }
+
+/* Job card: one job with its details and a link to the how-to. */
+function fillCareJob(i) {
+  const today = dayStart(Date.now());
+  const t = CARE_JOBS[+i];
+  document.getElementById('detailTitle').textContent = t ? t.label : 'Care job';
+  document.getElementById('detailBody').innerHTML =
+    (t ? `<ul class="care-list">${careItem(t.asNeeded ? Object.assign({}, t, { due: today }) : t, today)}</ul>` : '<p class="muted">Not found.</p>') +
+    '<button type="button" class="btn close-wide" data-close>Close</button>';
+  bindCareDetail();
+}
+function bindCareDetail() {
+  document.querySelectorAll('#detailBody [data-close]').forEach(b => b.addEventListener('click', closeDetail));
+  document.querySelectorAll('#detailBody [data-howto]').forEach(b => b.addEventListener('click', () => {
+    switchDetail('howto');
+    const g = document.getElementById('howto-' + b.dataset.howto);
+    if (g) { g.open = true; g.scrollIntoView({ block: 'start' }); }
+  }));
+}
 
 /* Day card: that day's jobs; each opens its how-to inside the same card. */
 function fillCareDay(ts) {
@@ -988,12 +1022,7 @@ function fillCareDay(ts) {
     (jobs.length ? `<ul class="care-list">${jobs.map(j => careItem(j, today)).join('')}</ul>`
       : '<p class="muted">Nothing scheduled this day.</p>') +
     '<button type="button" class="btn close-wide" data-close>Close</button>';
-  document.querySelectorAll('#detailBody [data-close]').forEach(b => b.addEventListener('click', closeDetail));
-  document.querySelectorAll('#detailBody [data-howto]').forEach(b => b.addEventListener('click', () => {
-    switchDetail('howto');
-    const g = document.getElementById('howto-' + b.dataset.howto);
-    if (g) { g.open = true; g.scrollIntoView({ block: 'start' }); }
-  }));
+  bindCareDetail();
 }
 
 /* Open the How-to card with one guide expanded. */
@@ -1015,6 +1044,7 @@ function fillDetail(key) {
   if (key === 'learn') return fillLearn();
   if (key === 'howto') return fillHowto();
   if (String(key).startsWith('care:')) return fillCareDay(key.slice(5));
+  if (String(key).startsWith('carejob:')) return fillCareJob(key.slice(8));
   const p = PARAMS.find(x => x.key === key);
   const info = INFO[key];
   if (!p || !info) return;

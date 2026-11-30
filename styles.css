@@ -370,3 +370,9 @@ button.tile { display: flex; flex-direction: column; justify-content: flex-start
 .cal-dot { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
 .cal-dot.ok { background: var(--ok); }
 .cal-key { margin: 8px 0 0; }
+
+/* v1.19: care jobs as tiles, like Latest readings */
+.care-tiles { margin-top: 6px; }
+.care-val { font-size: 1.05rem; }
+.care-tiles .tile.ACTION .care-val { color: var(--action); }
+.care-tiles .tile.WATCH .care-val { color: var(--watch); }
