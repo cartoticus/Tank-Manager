@@ -1,6 +1,6 @@
 {
  "_note": "Tank journal for the app (v1.12+). One entry per test, matched to tank_water_log.csv by tank_id + date + time. Joseph adds an entry with every new test. Fields: title, meaning, actions (list), notes.",
- "updated": "2026-11-26 09:10",
+ "updated": "2026-11-30 10:58",
  "entries": [
   {
    "tank_id": "T40-FW",
@@ -438,6 +438,19 @@
     "Next water change Sunday 11/29 (25-30%, 4-5 ml Fraction). Why: it's a week since the last one, and the weekly rhythm keeps nitrate low"
    ],
    "notes": "Tests 11/09-11/25 not reported. Temp 78.2 (sent 09:08). Aragonite went into the filter Sunday 11/22 and the last water change was also Sunday 11/22 (Wayne, 09:09; size not stated). No new fish or products suggested."
+  },
+  {
+   "tank_id": "T40-FW",
+   "date": "2026-11-30",
+   "time": "10:56",
+   "title": "All in range: KH 80 held 8 days, water change is due",
+   "meaning": "Everything reads in range. KH is still 80 and pH is 7.2, the same as 11/26, so the aragonite you put in the filter on 11/22 is holding the buffer on its own. Before it, KH dropped to 0 within a day or two of a water change, so 8 days at 80 with no change is a big improvement. Hardness read 125 today, down from 250 on 11/26; hardness reads bounce between steps on these strips, and 125 is the same as the tap, so it is not a worry. Ammonia, nitrite and nitrate are all 0, so the filter is handling the fish and the plants are using what is left. Temp 78.8°F is in range. The only job outstanding is the weekly water change, which was due Sunday 11/29 and has not been done (last one 11/22).",
+   "actions": [
+    "Do a 25-30% water change today with 4-5 ml Fraction. Why: it is a day overdue, it removes nitrate and waste before they build up, and the tap chlorine needs the Fraction every time",
+    "Keep testing KH and pH every day or two. Why: if the aragonite keeps holding, KH stays at 80 or above without rescue changes; if it slips below 60, the bag may need rinsing or topping up",
+    "Next water change one week after today's, then keep the weekly rhythm. Why: steady small changes keep nitrate low and top up minerals"
+   ],
+   "notes": "Tests 11/27-11/29 not reported. No water changes since Sun 11/22 (Wayne). Temp 78.2 -> 78.8. GH 250 -> 125 and nitrate 10 -> 0 since 11/26 (strip variation and plant uptake). Nitrite has read 0 at every test since 11/07."
   }
  ]
 }
