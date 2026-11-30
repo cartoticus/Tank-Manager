@@ -1,5 +1,5 @@
 'use strict';
-/* Tank Manager PWA v1.17
+/* Tank Manager PWA v1.18
  * Reads tank_water_log.csv (fixed 22-column schema) and journal.json, and shows status,
  * recommendation, latest readings (tap a tile for its detail card and 14-day trend),
  * the last 6 tests (now vs last), and the last 6 journal entries. #log and #journal show everything.
@@ -890,31 +890,82 @@ function careItem(t, today) {
     `<span class="care-link">How-to →</span></button></li>`;
 }
 
+/* v1.18: the calendar is a grid of day squares (5 weeks from this week's Sunday). Tap a square for that day's jobs; tap a job for its How-to. */
+const CARE_ICON = { change: '💧', feed: '🐟', filter: '🧽', plants: '🌱' };
+let CARE_DAYS = {};   // day timestamp -> [job], kept so the day card can read it
+const GRID_WEEKS = 5;
+
+function careGrid(recs, tasks, today) {
+  const start = addDays(today, -new Date(today).getDay());
+  const end = addDays(start, GRID_WEEKS * 7 - 1);
+  const ev = {};
+  const push = (ts, e) => { (ev[ts] = ev[ts] || []).push(Object.assign({ due: ts }, e)); };  // e.due overrides (an overdue job keeps its original due day)
+  const inGrid = ts => ts >= start && ts <= end;
+
+  // Past: what the log shows
+  recs.forEach(r => {
+    const d = dayStart(r._ts);
+    if (isNaN(d) || d < start || d > end) return;
+    push(d, { type: 'test', done: true, howto: 'test', title: 'Water test logged', detail: `${r.time} · ${r.status || 'logged'}.` });
+    if (num(r.water_change_pct) > 0) push(d, { type: 'change', done: true, howto: 'water-change', title: `${r.water_change_pct}% water change reported`, detail: 'Reported with this day’s test.' });
+  });
+  (CARE.extraChanges || []).forEach(date => {
+    const d = dayStart(new Date(`${date}T00:00`));
+    if (inGrid(d) && !(ev[d] || []).some(e => e.type === 'change')) push(d, { type: 'change', done: true, howto: 'water-change', title: 'Water change reported', detail: 'Size not reported.' });
+  });
+
+  // Today and later
+  const wc = tasks.find(t => t.howto === 'water-change');
+  const ar = tasks.find(t => t.howto === 'filter');
+  const tabs = tasks.find(t => t.howto === 'plants');
+  const test = tasks.find(t => t.howto === 'test');
+  if (test && !test.done) push(today, { type: 'test', done: false, howto: 'test', title: test.title, detail: test.detail, why: test.why });
+  if (wc) {
+    if (inGrid(wc.due)) push(wc.due, { type: 'change', done: false, howto: wc.howto, title: wc.title, detail: wc.detail, why: wc.why });
+    if (wc.due < today) push(today, { due: wc.due, type: 'change', done: false, howto: wc.howto, title: wc.title, detail: wc.detail, why: wc.why });
+    let n = addDays(Math.max(wc.due, today), CARE.changeEveryDays);
+    while (n <= end) { push(n, { type: 'change', done: false, howto: wc.howto, title: '25–30% water change + ' + CARE.fraction, detail: 'Weekly routine, counted from the day before.', why: wc.why }); n = addDays(n, CARE.changeEveryDays); }
+  }
+  for (let d = Math.max(start, today); d <= end; d = addDays(d, 1)) {
+    if (CARE.sinkingFoodDays.includes(new Date(d).getDay())) push(d, { type: 'feed', done: false, howto: 'feed', title: 'Sinking food for the catfish', detail: 'A pellet or wafer after the lights dim.', why: 'Corydoras eat off the bottom; the guppies take the flakes before they sink.' });
+  }
+  if (ar) for (let d = ar.due; d <= end; d = addDays(d, CARE.aragoniteEveryDays)) { if (d >= start) push(d, { type: 'filter', done: false, howto: 'filter', title: ar.title, detail: ar.detail, why: ar.why }); }
+  if (tabs && inGrid(tabs.due)) push(tabs.due, { type: 'plants', done: false, howto: 'plants', title: tabs.title, detail: tabs.detail, why: tabs.why });
+  return { start, end, ev };
+}
+
 function renderCare(recs) {
   const card = document.getElementById('careCard');
   if (!card) return;
   if (!recs.length || isFishless(recs[recs.length - 1])) { card.hidden = true; return; }
   const today = dayStart(Date.now());
   const tasks = careTasks(recs, Date.now());
+  const grid = careGrid(recs, tasks, today);
+  CARE_DAYS = grid.ev;
   const horizon = addDays(today, CARE.lookAheadDays);
   const now = tasks.filter(t => t.due <= today).sort((a, b) => (a.done - b.done) || (a.due - b.due));
-  const soon = tasks.filter(t => t.due > today && t.due < horizon).sort((a, b) => a.due - b.due);
-  const later = tasks.filter(t => t.due >= horizon).sort((a, b) => a.due - b.due);
+  const later = tasks.filter(t => t.due >= horizon && !inGridRange(t.due, grid)).sort((a, b) => a.due - b.due);
 
-  let html = '<h2>Care calendar</h2>';
-  html += `<h3 class="care-h">Today</h3><ul class="care-list">${now.map(t => careItem(t, today)).join('')}</ul>`;
-  if (soon.length) {
-    html += `<h3 class="care-h">Next ${CARE.lookAheadDays} days</h3>`;
-    let prev = null;
-    const seen = new Set(now.map(t => t.title));
-    soon.forEach(t => {
-      // Repeat jobs show their reason once, to keep the list short
-      if (seen.has(t.title)) t = Object.assign({}, t, { why: '' }); else seen.add(t.title);
-      if (t.due !== prev) { html += `${prev !== null ? '</ul>' : ''}<p class="care-day">${dayLabel(t.due, today)}</p><ul class="care-list">`; prev = t.due; }
-      html += careItem(t, today);
-    });
-    html += '</ul>';
+  let html = '<h2>Care calendar</h2><p class="tap-hint">Tap a day for its jobs, then a job for its how-to</p>';
+  html += '<div class="cal-head" aria-hidden="true">' + WD.map(w => `<span>${w.charAt(0)}</span>`).join('') + '</div><div class="cal">';
+  for (let d = grid.start; d <= grid.end; d = addDays(d, 1)) {
+    const jobs = grid.ev[d] || [];
+    const dt = new Date(d);
+    const isToday = d === today, past = d < today;
+    const overdue = jobs.some(j => !j.done && j.due < today);
+    const tested = jobs.some(j => j.type === 'test' && j.done);
+    const pendingTest = jobs.some(j => j.type === 'test' && !j.done);
+    const icons = [...new Set(jobs.filter(j => j.type !== 'test').map(j => j.type))].map(t => CARE_ICON[t]).join('');
+    const cls = ['cal-day', isToday ? 'today' : '', past ? 'past' : '', overdue ? 'overdue' : '', jobs.some(j => j.type === 'change' && j.done) ? 'changed' : ''].filter(Boolean).join(' ');
+    const label = `${WD[dt.getDay()]} ${dt.getMonth() + 1}/${dt.getDate()}: ${jobs.length ? jobs.map(j => j.title).join(', ') : 'nothing scheduled'}`;
+    html += `<button type="button" class="${cls}" data-day="${d}" aria-label="${esc(label)}">` +
+      `<span class="cal-n">${dt.getDate() === 1 ? `${dt.getMonth() + 1}/1` : dt.getDate()}</span>` +
+      `<span class="cal-ic">${icons}</span>` +
+      (tested ? '<i class="cal-dot ok"></i>' : pendingTest ? '<i class="cal-dot"></i>' : '') + '</button>';
   }
+  html += '</div>';
+  html += '<p class="cal-key small muted">💧 water change · 🐟 sinking food · 🧽 aragonite rinse · 🌱 root tabs · green dot = test logged · red = overdue</p>';
+  html += `<h3 class="care-h">Today</h3><ul class="care-list">${now.map(t => careItem(t, today)).join('')}</ul>`;
   html += '<h3 class="care-h">Later and as needed</h3><ul class="care-list">' +
     later.map(t => careItem(Object.assign({}, t, { detail: `${dayLabel(t.due, today)}. ${t.detail}` }), today)).join('') +
     careItem({ due: horizon, done: false, howto: 'filter', title: 'Rinse the canister media', detail: 'Only when the flow is clearly weaker.', why: 'Most of the good bacteria live in the filter, so rinse gently in old tank water, never tap water.' }, today) +
@@ -923,6 +974,26 @@ function renderCare(recs) {
   card.innerHTML = html;
   card.hidden = false;
   card.querySelectorAll('[data-howto]').forEach(b => b.addEventListener('click', () => openHowto(b.dataset.howto)));
+  card.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => openDetail('care:' + b.dataset.day)));
+}
+function inGridRange(ts, grid) { return ts >= grid.start && ts <= grid.end; }
+
+/* Day card: that day's jobs; each opens its how-to inside the same card. */
+function fillCareDay(ts) {
+  const today = dayStart(Date.now());
+  const d = new Date(+ts);
+  const jobs = (CARE_DAYS[+ts] || []).slice().sort((a, b) => (a.done - b.done));
+  document.getElementById('detailTitle').textContent = dayLabel(+ts, today).replace(' · ', ' ');
+  document.getElementById('detailBody').innerHTML =
+    (jobs.length ? `<ul class="care-list">${jobs.map(j => careItem(j, today)).join('')}</ul>`
+      : '<p class="muted">Nothing scheduled this day.</p>') +
+    '<button type="button" class="btn close-wide" data-close>Close</button>';
+  document.querySelectorAll('#detailBody [data-close]').forEach(b => b.addEventListener('click', closeDetail));
+  document.querySelectorAll('#detailBody [data-howto]').forEach(b => b.addEventListener('click', () => {
+    switchDetail('howto');
+    const g = document.getElementById('howto-' + b.dataset.howto);
+    if (g) { g.open = true; g.scrollIntoView({ block: 'start' }); }
+  }));
 }
 
 /* Open the How-to card with one guide expanded. */
@@ -943,6 +1014,7 @@ function switchDetail(key) {
 function fillDetail(key) {
   if (key === 'learn') return fillLearn();
   if (key === 'howto') return fillHowto();
+  if (String(key).startsWith('care:')) return fillCareDay(key.slice(5));
   const p = PARAMS.find(x => x.key === key);
   const info = INFO[key];
   if (!p || !info) return;

@@ -355,3 +355,18 @@ button.tile { display: flex; flex-direction: column; justify-content: flex-start
 .care-detail, .care-why { font-size: .85rem; }
 .care-why { color: var(--muted); }
 .care-link { font-size: .8rem; color: var(--brand, var(--series)); font-weight: 600; }
+
+/* v1.18: care calendar grid */
+.cal-head, .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-head span { text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
+.cal { margin-top: 4px; }
+.cal-day { position: relative; aspect-ratio: 1; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: inherit; font: inherit; cursor: pointer; }
+.cal-n { font-size: .8rem; font-weight: 600; line-height: 1; }
+.cal-ic { font-size: .78rem; line-height: 1; letter-spacing: -1px; min-height: 1em; }
+.cal-day.past { opacity: .6; }
+.cal-day.changed { background: var(--ok-bg, var(--card)); border-color: var(--ok); }
+.cal-day.overdue { background: var(--action-bg); border-color: var(--action); opacity: 1; }
+.cal-day.today { border: 2px solid var(--series); opacity: 1; }
+.cal-dot { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--line); }
+.cal-dot.ok { background: var(--ok); }
+.cal-key { margin: 8px 0 0; }
