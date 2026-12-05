@@ -1,6 +1,6 @@
 {
  "_note": "Tank journal for the app (v1.12+). One entry per test, matched to tank_water_log.csv by tank_id + date + time. Joseph adds an entry with every new test. Fields: title, meaning, actions (list), notes.",
- "updated": "2026-11-30 10:58",
+ "updated": "2026-12-05 15:45",
  "entries": [
   {
    "tank_id": "T40-FW",
@@ -451,6 +451,19 @@
     "Next water change one week after today's, then keep the weekly rhythm. Why: steady small changes keep nitrate low and top up minerals"
    ],
    "notes": "Tests 11/27-11/29 not reported. No water changes since Sun 11/22 (Wayne). Temp 78.2 -> 78.8. GH 250 -> 125 and nitrate 10 -> 0 since 11/26 (strip variation and plant uptake). Nitrite has read 0 at every test since 11/07."
+  },
+  {
+   "tank_id": "T40-FW",
+   "date": "2026-12-05",
+   "time": "15:39",
+   "title": "All in range: KH 80 still holding, temp a little warm",
+   "meaning": "Everything reads in range. KH is 80 and pH is 7.2, the same as 11/26 and 11/30, so the aragonite has held your buffer for about two weeks now. Ammonia and nitrite are 0, and nitrate is 10, which is low and normal for a planted tank (it was 0 on 11/30; the strip jumps between steps). Hardness 125 matches the tap. Temp 79.7°F is the warmest reading in a while but still inside the 76–80 range; this was an afternoon test, and the tank runs a bit warmer later in the day. Nothing needs fixing today. The weekly water change is the one routine job left.",
+   "actions": [
+    "Do the weekly 25-30% water change tomorrow (Sunday) with 4-5 ml Fraction, unless one was done in the last few days. Why: it keeps nitrate low and tops up minerals, and the tap chlorine needs the Fraction every time",
+    "Check the temp again tomorrow morning. Why: 79.7°F is close to the 80 limit; if it is above 80, turn the heater down a notch",
+    "Keep testing KH and pH every day or two. Why: if KH stays at 80 or above, the aragonite is doing its job"
+   ],
+   "notes": "Tests 12/1-12/4 not reported. Wayne said he did a 50% change 'last Sunday' (11/22 or 11/29, not confirmed); the 11/30 note said none since 11/22. Temp 78.8 -> 79.7 (afternoon test). Nitrate 0 -> 10."
   }
  ]
 }
