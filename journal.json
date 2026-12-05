@@ -1,6 +1,6 @@
 {
  "_note": "Tank journal for the app (v1.12+). One entry per test, matched to tank_water_log.csv by tank_id + date + time. Joseph adds an entry with every new test. Fields: title, meaning, actions (list), notes.",
- "updated": "2026-12-05 15:45",
+ "updated": "2026-12-05 15:55",
  "entries": [
   {
    "tank_id": "T40-FW",
@@ -443,14 +443,13 @@
    "tank_id": "T40-FW",
    "date": "2026-11-30",
    "time": "10:56",
-   "title": "All in range: KH 80 held 8 days, water change is due",
-   "meaning": "Everything reads in range. KH is still 80 and pH is 7.2, the same as 11/26, so the aragonite you put in the filter on 11/22 is holding the buffer on its own. Before it, KH dropped to 0 within a day or two of a water change, so 8 days at 80 with no change is a big improvement. Hardness read 125 today, down from 250 on 11/26; hardness reads bounce between steps on these strips, and 125 is the same as the tap, so it is not a worry. Ammonia, nitrite and nitrate are all 0, so the filter is handling the fish and the plants are using what is left. Temp 78.8°F is in range. The only job outstanding is the weekly water change, which was due Sunday 11/29 and has not been done (last one 11/22).",
+   "title": "All in range: KH 80, nitrogen all 0 (50% change done 11/29)",
+   "meaning": "Everything reads in range. KH is 80 and pH is 7.2, the same as 11/26. (Corrected 12/5: you did a 50% water change on Sunday 11/29, the day before this test, so this KH 80 partly reflects the fresh tap water. The 12/5 test, 6 days after the change, is the better sign the aragonite is holding.) Hardness read 125, the same as the tap, down from 250 on 11/26; hardness reads bounce between steps on these strips. Ammonia, nitrite and nitrate are all 0. Temp 78.8°F is in range. Nothing is overdue.",
    "actions": [
-    "Do a 25-30% water change today with 4-5 ml Fraction. Why: it is a day overdue, it removes nitrate and waste before they build up, and the tap chlorine needs the Fraction every time",
     "Keep testing KH and pH every day or two. Why: if the aragonite keeps holding, KH stays at 80 or above without rescue changes; if it slips below 60, the bag may need rinsing or topping up",
-    "Next water change one week after today's, then keep the weekly rhythm. Why: steady small changes keep nitrate low and top up minerals"
+    "Next weekly 25-30% water change Sunday 12/6 with 4-5 ml Fraction. Why: steady small changes keep nitrate low and top up minerals, and the tap chlorine needs the Fraction every time"
    ],
-   "notes": "Tests 11/27-11/29 not reported. No water changes since Sun 11/22 (Wayne). Temp 78.2 -> 78.8. GH 250 -> 125 and nitrate 10 -> 0 since 11/26 (strip variation and plant uptake). Nitrite has read 0 at every test since 11/07."
+   "notes": "Tests 11/27-11/29 not reported. Corrected 12/5 (Wayne): the 50% change was done Sunday 11/29 (this entry first said none since 11/22). Temp 78.2 -> 78.8. GH 250 -> 125 and nitrate 10 -> 0 since 11/26."
   },
   {
    "tank_id": "T40-FW",
@@ -459,11 +458,11 @@
    "title": "All in range: KH 80 still holding, temp a little warm",
    "meaning": "Everything reads in range. KH is 80 and pH is 7.2, the same as 11/26 and 11/30, so the aragonite has held your buffer for about two weeks now. Ammonia and nitrite are 0, and nitrate is 10, which is low and normal for a planted tank (it was 0 on 11/30; the strip jumps between steps). Hardness 125 matches the tap. Temp 79.7°F is the warmest reading in a while but still inside the 76–80 range; this was an afternoon test, and the tank runs a bit warmer later in the day. Nothing needs fixing today. The weekly water change is the one routine job left.",
    "actions": [
-    "Do the weekly 25-30% water change tomorrow (Sunday) with 4-5 ml Fraction, unless one was done in the last few days. Why: it keeps nitrate low and tops up minerals, and the tap chlorine needs the Fraction every time",
+    "Do the weekly 25-30% water change tomorrow (Sunday 12/6) with 4-5 ml Fraction. Why: it keeps nitrate low and tops up minerals, and the tap chlorine needs the Fraction every time",
     "Check the temp again tomorrow morning. Why: 79.7°F is close to the 80 limit; if it is above 80, turn the heater down a notch",
     "Keep testing KH and pH every day or two. Why: if KH stays at 80 or above, the aragonite is doing its job"
    ],
-   "notes": "Tests 12/1-12/4 not reported. Wayne said he did a 50% change 'last Sunday' (11/22 or 11/29, not confirmed); the 11/30 note said none since 11/22. Temp 78.8 -> 79.7 (afternoon test). Nitrate 0 -> 10."
+   "notes": "Tests 12/1-12/4 not reported. The 50% change was Sunday 11/29 (Wayne, 15:40). Temp 78.8 -> 79.7 (afternoon test). Nitrate 0 -> 10."
   }
  ]
 }

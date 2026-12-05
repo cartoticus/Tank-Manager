@@ -1,5 +1,5 @@
 'use strict';
-/* Tank Manager PWA v1.19
+/* Tank Manager PWA v1.20
  * Reads tank_water_log.csv (fixed 22-column schema) and journal.json, and shows status,
  * recommendation, latest readings (tap a tile for its detail card and 14-day trend),
  * the last 6 tests (now vs last), and the last 6 journal entries. #log and #journal show everything.
@@ -794,6 +794,8 @@ const CARE = {
   aragoniteStart: '2026-11-22', // aragonite went into the filter (Sunday 11/22)
   // Water changes Wayne reported that are not on a test row (size not given). Add the date here when one is reported outside a test.
   extraChanges: ['2026-11-22'],
+  // A test row's water_change_pct is a change reported with that test; when the change was done on an earlier day, map row date -> real date.
+  changeDateFix: { '2026-11-30': '2026-11-29' },
   aragoniteEveryDays: 35,       // rinse every 5 weeks
   lookAheadDays: 7
 };
@@ -813,7 +815,9 @@ function dayLabel(t, today) {
    Returns {_ts, date, pct} (pct is null when the size was not reported) or null. */
 function lastWaterChange(recs) {
   const wc = recs.filter(r => num(r.water_change_pct) > 0);
-  let best = wc.length ? { _ts: wc[wc.length - 1]._ts, date: wc[wc.length - 1].date, pct: wc[wc.length - 1].water_change_pct } : null;
+  const lastRow = wc.length ? wc[wc.length - 1] : null;
+  const fix = lastRow && (CARE.changeDateFix || {})[lastRow.date];
+  let best = lastRow ? { _ts: fix ? new Date(`${fix}T00:00`).getTime() : lastRow._ts, date: fix || lastRow.date, pct: lastRow.water_change_pct } : null;
   (CARE.extraChanges || []).forEach(d => {
     const ts = new Date(`${d}T00:00`).getTime();
     if (!best || dayStart(ts) > dayStart(best._ts)) best = { _ts: ts, date: d, pct: null };
@@ -908,7 +912,11 @@ function careGrid(recs, tasks, today) {
     const d = dayStart(r._ts);
     if (isNaN(d) || d < start || d > end) return;
     push(d, { type: 'test', done: true, howto: 'test', title: 'Water test logged', detail: `${r.time} · ${r.status || 'logged'}.` });
-    if (num(r.water_change_pct) > 0) push(d, { type: 'change', done: true, howto: 'water-change', title: `${r.water_change_pct}% water change reported`, detail: 'Reported with this day’s test.' });
+    if (num(r.water_change_pct) > 0) {
+      const fx = (CARE.changeDateFix || {})[r.date];
+      const cd = fx ? dayStart(new Date(`${fx}T00:00`)) : d;
+      if (inGrid(cd)) push(cd, { type: 'change', done: true, howto: 'water-change', title: `${r.water_change_pct}% water change reported`, detail: fx ? 'Done this day; reported with the next test.' : 'Reported with this day’s test.' });
+    }
   });
   (CARE.extraChanges || []).forEach(date => {
     const d = dayStart(new Date(`${date}T00:00`));
