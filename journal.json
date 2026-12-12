@@ -1,6 +1,6 @@
 {
  "_note": "Tank journal for the app (v1.12+). One entry per test, matched to tank_water_log.csv by tank_id + date + time. Joseph adds an entry with every new test. Fields: title, meaning, actions (list), notes.",
- "updated": "2026-12-05 15:55",
+ "updated": "2026-12-12 11:45",
  "entries": [
   {
    "tank_id": "T40-FW",
@@ -463,6 +463,20 @@
     "Keep testing KH and pH every day or two. Why: if KH stays at 80 or above, the aragonite is doing its job"
    ],
    "notes": "Tests 12/1-12/4 not reported. The 50% change was Sunday 11/29 (Wayne, 15:40). Temp 78.8 -> 79.7 (afternoon test). Nitrate 0 -> 10."
+  },
+  {
+   "tank_id": "T40-FW",
+   "date": "2026-12-12",
+   "time": "11:36",
+   "title": "Nitrite is back at 1: 50% water change today",
+   "meaning": "Nitrite reads 1 after five weeks of 0, so something is feeding the filter more than it can handle right now. Ammonia is 0 and nitrate is 10, so the cycle is not broken; the bacteria are just behind. Nitrite is toxic to fish and is the likely reason for the trouble, so it needs to come down today. One thing to rule out: a dead fish that went unnoticed in the tank (you said the gouramis keep dying), which rots and adds ammonia that turns into nitrite. Overfeeding or a recent clean of the filter can do the same. The rest of the test looks good: KH 100 (between 80 and 120) and pH 7.6 are up from last week, so the aragonite is working, and hardness is a bit higher too. Temp 79.7°F is in range.",
+   "actions": [
+    "Do a 50% (20-gal) water change today with 5 ml Fraction. Why: it cuts the nitrite about in half right away, and Fraction binds the nitrite and ammonia that is left so the fish are protected while the filter catches up",
+    "Look for any dead or hiding fish and remove them. Why: a dead fish keeps adding ammonia, which becomes nitrite",
+    "Skip feeding today, then feed very lightly for a few days. Why: less food means less waste while the bacteria catch up",
+    "Retest tomorrow morning, nitrite first, and say if the pink is lighter or darker than today. Why: lighter means it is falling, and darker means another 50% change"
+   ],
+   "notes": "Tests 12/6-12/11 not reported. Not stated whether the 12/6 weekly change was done (last confirmed 50% on 11/29). Hardness between 125 and 250 (logged 190) and KH between 80 and 120 (logged 100) are estimates. pH 7.2 -> 7.6. Temp 79.7. Gourami deaths reported 12/5; details still pending."
   }
  ]
 }
