@@ -1,5 +1,5 @@
 'use strict';
-/* Tank Manager PWA v1.20
+/* Tank Manager PWA v1.21
  * Reads tank_water_log.csv (fixed 22-column schema) and journal.json, and shows status,
  * recommendation, latest readings (tap a tile for its detail card and 14-day trend),
  * the last 6 tests (now vs last), and the last 6 journal entries. #log and #journal show everything.
@@ -795,7 +795,7 @@ const CARE = {
   // Water changes Wayne reported that are not on a test row (size not given). Add the date here when one is reported outside a test.
   extraChanges: ['2026-11-22'],
   // A test row's water_change_pct is a change reported with that test; when the change was done on an earlier day, map row date -> real date.
-  changeDateFix: { '2026-11-30': '2026-11-29' },
+  changeDateFix: { '2026-11-30': '2026-11-29', '2026-12-12': '2026-12-10' },
   aragoniteEveryDays: 35,       // rinse every 5 weeks
   lookAheadDays: 7
 };
